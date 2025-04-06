@@ -4,158 +4,219 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getCookie } from '@/utils/cookies';
+import TradingViewChart from '@/components/TradingViewChart';
+import CryptoSelector from '@/components/CryptoSelector';
+import MarketAnalysis from '@/components/MarketAnalysis';
+
+// Lista de criptomonedas disponibles
+const AVAILABLE_CRYPTOS = [
+  { id: 'BTCUSDT', name: 'Bitcoin' },
+  { id: 'ETHUSDT', name: 'Ethereum' },
+  { id: 'BNBUSDT', name: 'Binance Coin' },
+  { id: 'SOLUSDT', name: 'Solana' },
+  { id: 'ADAUSDT', name: 'Cardano' }
+];
+
+// Intervalos de tiempo disponibles
+const TIME_INTERVALS = [
+  { id: '1', name: '1m' },
+  { id: '5', name: '5m' },
+  { id: '15', name: '15m' },
+  { id: '60', name: '1h' },
+  { id: '240', name: '4h' },
+  { id: 'D', name: '1D' }
+];
 
 export default function Dashboard() {
-    const { user, isAuthenticated, isLoading, logout } = useAuth();
-    const [isPageLoading, setIsPageLoading] = useState(true);
-    const router = useRouter();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const [isPageLoading, setIsPageLoading] = useState(true);
+  const router = useRouter();
+  
+  // Estados para el gráfico de TradingView
+  const [selectedSymbol, setSelectedSymbol] = useState('BTCUSDT');
+  const [selectedInterval, setSelectedInterval] = useState('1');
+  const [showRSI, setShowRSI] = useState(true);
+  const [showBollinger, setShowBollinger] = useState(true);
+  const [chartError, setChartError] = useState<string | null>(null);
 
-    useEffect(() => {
-        console.log('Dashboard useEffect - Auth state:', { isLoading, isAuthenticated });
-        
-        // Verificar si hay autenticación en cookies como fallback
-        const hasTokenCookie = getCookie('tokens') === 'true';
-        console.log('hasTokenCookie:', hasTokenCookie);
-        
-        // Establecer un tiempo máximo de carga (5 segundos)
-        const maxLoadingTimer = setTimeout(() => {
-            if (isPageLoading) {
-                console.log('Tiempo máximo de carga alcanzado, redirigiendo a home');
-                setIsPageLoading(false);
-                router.push('/');
-            }
-        }, 5000);
-        
-        // Comprobar estado de autenticación cuando isLoading cambie a false
-        if (!isLoading) {
-            if (!isAuthenticated && !hasTokenCookie) {
-                console.log('No autenticado, redirigiendo a home');
-                router.push('/');
-            } else {
-                console.log('Autenticado, mostrando dashboard');
-                setIsPageLoading(false);
-            }
-        }
-        
-        return () => {
-            clearTimeout(maxLoadingTimer);
-        };
-    }, [isLoading, isAuthenticated, router, isPageLoading]);
-
-    // Mostrar spinner solo por un tiempo razonable, con un mensaje después de 3 segundos
-    const [showLoadingMessage, setShowLoadingMessage] = useState(false);
+  useEffect(() => {
+    console.log('Dashboard useEffect - Auth state:', { isLoading, isAuthenticated });
     
-    useEffect(() => {
-        const messageTimer = setTimeout(() => {
-            if (isLoading || isPageLoading) {
-                setShowLoadingMessage(true);
-            }
-        }, 3000);
-        
-        return () => clearTimeout(messageTimer);
-    }, [isLoading, isPageLoading]);
-
-    if (isLoading || isPageLoading) {
-        return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-gray-900 text-white">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500 mb-4"></div>
-                {showLoadingMessage && (
-                    <p className="text-gray-400 text-center max-w-md px-4">
-                        Si la carga tarda más de lo esperado, puedes intentar 
-                        <button 
-                            onClick={() => router.push('/')}
-                            className="text-blue-400 underline ml-1"
-                        >
-                            volver a la página de inicio
-                        </button>
-                    </p>
-                )}
-            </div>
-        );
+    // Verificar si hay autenticación en cookies como fallback
+    const hasTokenCookie = getCookie('tokens') === 'true';
+    console.log('hasTokenCookie:', hasTokenCookie);
+    
+    // Establecer un tiempo máximo de carga (5 segundos)
+    const maxLoadingTimer = setTimeout(() => {
+      if (isPageLoading) {
+        console.log('Tiempo máximo de carga alcanzado, redirigiendo a home');
+        setIsPageLoading(false);
+        router.push('/');
+      }
+    }, 5000);
+    
+    // Comprobar estado de autenticación cuando isLoading cambie a false
+    if (!isLoading) {
+      if (!isAuthenticated && !hasTokenCookie) {
+        console.log('No autenticado, redirigiendo a home');
+        router.push('/');
+      } else {
+        console.log('Autenticado, mostrando dashboard');
+        setIsPageLoading(false);
+      }
     }
+    
+    return () => {
+      clearTimeout(maxLoadingTimer);
+    };
+  }, [isLoading, isAuthenticated, router, isPageLoading]);
 
+  // Mostrar spinner solo por un tiempo razonable, con un mensaje después de 3 segundos
+  const [showLoadingMessage, setShowLoadingMessage] = useState(false);
+  
+  useEffect(() => {
+    const messageTimer = setTimeout(() => {
+      if (isLoading || isPageLoading) {
+        setShowLoadingMessage(true);
+      }
+    }, 3000);
+    
+    return () => clearTimeout(messageTimer);
+  }, [isLoading, isPageLoading]);
+
+  if (isLoading || isPageLoading) {
     return (
-        <div className="min-h-screen bg-gray-900 text-white p-8">
-            <div className="max-w-5xl mx-auto">
-                <header className="flex justify-between items-center mb-8">
-                    <div>
-                        <h1 className="text-3xl font-bold">Dashboard</h1>
-                        <p className="text-gray-400">Bienvenido, {user?.first_name} {user?.last_name}</p>
-                    </div>
-                    <button 
-                        onClick={() => logout()}
-                        className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors"
-                    >
-                        Cerrar Sesión
-                    </button>
-                </header>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <div className="bg-gray-800 p-6 rounded-lg shadow-md">
-                        <h2 className="text-xl font-bold mb-4">Estado del Bot</h2>
-                        <div className="flex items-center space-x-2">
-                            <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                            <span>Activo y operando</span>
-                        </div>
-                    </div>
-                    
-                    <div className="bg-gray-800 p-6 rounded-lg shadow-md">
-                        <h2 className="text-xl font-bold mb-4">Operaciones de Hoy</h2>
-                        <p className="text-3xl font-bold text-blue-400">12</p>
-                        <p className="text-gray-400">3 compras, 9 ventas</p>
-                    </div>
-                    
-                    <div className="bg-gray-800 p-6 rounded-lg shadow-md">
-                        <h2 className="text-xl font-bold mb-4">Rentabilidad</h2>
-                        <p className="text-3xl font-bold text-green-500">+2.4%</p>
-                        <p className="text-gray-400">Últimas 24 horas</p>
-                    </div>
-                </div>
-
-                <div className="mt-8 bg-gray-800 p-6 rounded-lg shadow-md">
-                    <h2 className="text-xl font-bold mb-4">Últimas Operaciones</h2>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm text-left">
-                            <thead className="bg-gray-700 text-gray-300">
-                                <tr>
-                                    <th className="px-4 py-3 rounded-tl-lg">Fecha/Hora</th>
-                                    <th className="px-4 py-3">Par</th>
-                                    <th className="px-4 py-3">Tipo</th>
-                                    <th className="px-4 py-3">Precio</th>
-                                    <th className="px-4 py-3">Cantidad</th>
-                                    <th className="px-4 py-3 rounded-tr-lg">Resultado</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr className="border-b border-gray-700">
-                                    <td className="px-4 py-3">2023-06-15 14:23</td>
-                                    <td className="px-4 py-3">BTC/USDT</td>
-                                    <td className="px-4 py-3 text-green-500">Compra</td>
-                                    <td className="px-4 py-3">$30,145.32</td>
-                                    <td className="px-4 py-3">0.05 BTC</td>
-                                    <td className="px-4 py-3 text-green-500">+$120.50</td>
-                                </tr>
-                                <tr className="border-b border-gray-700">
-                                    <td className="px-4 py-3">2023-06-15 12:05</td>
-                                    <td className="px-4 py-3">ETH/USDT</td>
-                                    <td className="px-4 py-3 text-red-500">Venta</td>
-                                    <td className="px-4 py-3">$1,857.24</td>
-                                    <td className="px-4 py-3">1.2 ETH</td>
-                                    <td className="px-4 py-3 text-red-500">-$45.80</td>
-                                </tr>
-                                <tr>
-                                    <td className="px-4 py-3">2023-06-15 09:47</td>
-                                    <td className="px-4 py-3">SOL/USDT</td>
-                                    <td className="px-4 py-3 text-green-500">Compra</td>
-                                    <td className="px-4 py-3">$23.76</td>
-                                    <td className="px-4 py-3">15 SOL</td>
-                                    <td className="px-4 py-3 text-green-500">+$87.25</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-900 text-white">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500 mb-4"></div>
+        {showLoadingMessage && (
+          <p className="text-gray-400 text-center max-w-md px-4">
+            Si la carga tarda más de lo esperado, puedes intentar 
+            <button 
+              onClick={() => router.push('/')}
+              className="text-blue-400 underline ml-1"
+            >
+              volver a la página de inicio
+            </button>
+          </p>
+        )}
+      </div>
     );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-900 text-white">
+      {/* Header compacto */}
+      <header className="bg-gray-800 px-4 py-3 flex justify-between items-center border-b border-gray-700">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-md bg-blue-600 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            </svg>
+          </div>
+          <h1 className="text-xl font-bold">CryptoBot Trading</h1>
+        </div>
+        
+        <div className="flex items-center gap-4">
+          <p className="text-sm text-gray-400 hidden md:block">
+            {user?.first_name} {user?.last_name}
+          </p>
+          <button 
+            onClick={() => logout()}
+            className="px-3 py-1 bg-red-600 text-white text-sm rounded-md hover:bg-red-700 transition-colors"
+          >
+            Cerrar Sesión
+          </button>
+        </div>
+      </header>
+
+      {/* Contenido principal a ancho completo sin container */}
+      <div className="w-full p-2">
+        {/* Panel de controles compacto */}
+        <div className="bg-gray-800 rounded-lg shadow-lg p-4 mb-4">
+          <div className="flex flex-wrap justify-between items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
+              {/* Selector de criptomonedas */}
+              <CryptoSelector 
+                selectedSymbol={selectedSymbol}
+                onSymbolChange={setSelectedSymbol}
+                availableSymbols={AVAILABLE_CRYPTOS}
+              />
+            </div>
+            
+            <div className="flex flex-wrap items-center gap-4">
+              {/* Selector de intervalo */}
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-400">Intervalo:</span>
+                <select 
+                  value={selectedInterval}
+                  onChange={(e) => setSelectedInterval(e.target.value)}
+                  className="bg-gray-700 border border-gray-600 rounded-md px-2 py-1 text-sm"
+                >
+                  {TIME_INTERVALS.map(interval => (
+                    <option key={interval.id} value={interval.id}>
+                      {interval.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              
+              {/* Toggles para indicadores */}
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-2 text-sm">
+                  <input 
+                    type="checkbox" 
+                    checked={showRSI}
+                    onChange={(e) => setShowRSI(e.target.checked)}
+                    className="form-checkbox h-4 w-4 text-blue-600 rounded"
+                  />
+                  RSI
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <input 
+                    type="checkbox" 
+                    checked={showBollinger}
+                    onChange={(e) => setShowBollinger(e.target.checked)}
+                    className="form-checkbox h-4 w-4 text-blue-600 rounded"
+                  />
+                  Bollinger
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Panel principal de Gráfico */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          {/* Gráfico a ancho completo en móvil, 3/4 en desktop */}
+          <div className="lg:col-span-3 bg-gray-800 border border-gray-700 rounded-lg overflow-hidden">
+            {chartError ? (
+              <div className="flex flex-col items-center justify-center h-[80vh] bg-gray-800 p-4">
+                <p className="text-red-400 mb-4">{chartError}</p>
+                <button 
+                  onClick={() => window.location.reload()}
+                  className="px-4 py-2 bg-blue-600 rounded hover:bg-blue-700"
+                >
+                  Recargar página
+                </button>
+              </div>
+            ) : (
+              <div className="h-[80vh]">
+                <TradingViewChart 
+                  symbol={selectedSymbol}
+                  interval={selectedInterval}
+                  showRSI={showRSI}
+                  showBollinger={showBollinger}
+                />
+              </div>
+            )}
+          </div>
+          
+          {/* Panel de análisis */}
+          <div className="lg:col-span-1">
+            <MarketAnalysis symbol={selectedSymbol} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
