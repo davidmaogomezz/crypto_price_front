@@ -1,6 +1,110 @@
+'use client';
+
 import Image from "next/image";
+import { useState, useEffect } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useRouter } from "next/navigation";
+import { getCookie } from "@/utils/cookies";
 
 export default function Home() {
+  const [showRegisterModal, setShowRegisterModal] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  
+  // Form states
+  const [registerData, setRegisterData] = useState({
+    email: "",
+    password: "",
+    password_confirmation: "",
+    username: "",
+    first_name: "",
+    last_name: ""
+  });
+  
+  const [loginData, setLoginData] = useState({
+    email: "",
+    password: ""
+  });
+  
+  const { login, register, isAuthenticated, error } = useAuth();
+  const router = useRouter();
+  
+  // Redirect to dashboard if authenticated - usando una implementación más robusta
+  useEffect(() => {
+    const checkAuth = async () => {
+      console.log('Home page - Auth check:', { isAuthenticated });
+      
+      // Verificar autenticación tanto en el contexto como en las cookies
+      const hasTokenCookie = getCookie('tokens') === 'true';
+      
+      if (isAuthenticated || hasTokenCookie) {
+        console.log('Usuario autenticado, redirigiendo a dashboard');
+        const redirectTimer = setTimeout(() => {
+          router.push('/dashboard');
+        }, 100);
+        
+        return () => clearTimeout(redirectTimer);
+      }
+    };
+    
+    checkAuth();
+  }, [isAuthenticated, router]);
+  
+  const openRegisterModal = () => {
+    setShowRegisterModal(true);
+    setShowLoginModal(false);
+  };
+  
+  const openLoginModal = () => {
+    setShowLoginModal(true);
+    setShowRegisterModal(false);
+  };
+  
+  const closeModals = () => {
+    setShowRegisterModal(false);
+    setShowLoginModal(false);
+  };
+  
+  const handleRegisterChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setRegisterData(prev => ({ ...prev, [name]: value }));
+  };
+  
+  const handleLoginChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setLoginData(prev => ({ ...prev, [name]: value }));
+  };
+  
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    
+    try {
+      await register(registerData);
+      // Cerrar modal después de registro exitoso
+      closeModals();
+      // La redirección se manejará desde el useEffect y el AuthContext
+    } catch (err) {
+      console.error("Error en registro:", err);
+      setIsLoading(false);
+    }
+  };
+  
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    
+    try {
+      await login(loginData);
+      // Cerrar modal después de login exitoso
+      closeModals();
+      // La redirección se manejará desde el useEffect y el AuthContext
+    } catch (err) {
+      console.error("Error en login:", err);
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="grid grid-rows-[80px_1fr_60px] items-center justify-items-center min-h-screen bg-gradient-to-b from-gray-900 to-gray-800 text-white p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
       <header className="w-full flex justify-between items-center row-start-1">
@@ -12,12 +116,30 @@ export default function Home() {
           </div>
           <h1 className="text-2xl font-bold">CryptoBot Trading</h1>
         </div>
-        <nav className="hidden sm:flex gap-6">
-          <a href="#caracteristicas" className="hover:text-blue-400 transition-colors">Características</a>
-          <a href="#como-funciona" className="hover:text-blue-400 transition-colors">Cómo Funciona</a>
-          <a href="#precios" className="hover:text-blue-400 transition-colors">Precios</a>
-          <a href="#contacto" className="hover:text-blue-400 transition-colors">Contacto</a>
-        </nav>
+        
+        <div className="flex items-center gap-6">
+          <nav className="hidden md:flex gap-6">
+            <a href="#caracteristicas" className="hover:text-blue-400 transition-colors">Características</a>
+            <a href="#como-funciona" className="hover:text-blue-400 transition-colors">Cómo Funciona</a>
+            <a href="#precios" className="hover:text-blue-400 transition-colors">Precios</a>
+            <a href="#contacto" className="hover:text-blue-400 transition-colors">Contacto</a>
+          </nav>
+          
+          <div className="flex gap-3">
+            <button 
+              onClick={openLoginModal}
+              className="rounded-md border border-blue-500 transition-colors px-4 py-2 text-sm hover:bg-blue-900/20"
+            >
+              Iniciar Sesión
+            </button>
+            <button 
+              onClick={openRegisterModal}
+              className="rounded-md bg-blue-600 text-white transition-colors px-4 py-2 text-sm hover:bg-blue-700"
+            >
+              Registrarse
+            </button>
+          </div>
+        </div>
       </header>
 
       <main className="flex flex-col gap-[48px] row-start-2 items-center max-w-5xl mx-auto text-center">
@@ -173,6 +295,246 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      {/* Modal de Registro */}
+      {showRegisterModal && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
+          <div className="bg-gray-800 rounded-lg max-w-md w-full p-6 relative">
+            <button 
+              onClick={closeModals}
+              className="absolute top-3 right-3 text-gray-400 hover:text-white"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+            
+            <h2 className="text-2xl font-bold mb-6 text-center">Crear una cuenta</h2>
+            
+            {error && (
+              <div className="mb-4 p-3 bg-red-500/20 border border-red-500 rounded-md text-red-300 text-sm">
+                {error}
+              </div>
+            )}
+            
+            <form className="space-y-4" onSubmit={handleRegisterSubmit}>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="first_name" className="block text-sm font-medium text-gray-300 mb-1">Nombre</label>
+                  <input 
+                    type="text" 
+                    id="first_name" 
+                    name="first_name"
+                    value={registerData.first_name}
+                    onChange={handleRegisterChange}
+                    className="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Tu nombre"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <label htmlFor="last_name" className="block text-sm font-medium text-gray-300 mb-1">Apellido</label>
+                  <input 
+                    type="text" 
+                    id="last_name" 
+                    name="last_name"
+                    value={registerData.last_name}
+                    onChange={handleRegisterChange}
+                    className="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Tu apellido"
+                    required
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <label htmlFor="username" className="block text-sm font-medium text-gray-300 mb-1">Nombre de usuario</label>
+                <input 
+                  type="text" 
+                  id="username" 
+                  name="username"
+                  value={registerData.username}
+                  onChange={handleRegisterChange}
+                  className="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Elige un nombre de usuario"
+                  required
+                />
+              </div>
+              
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-1">Correo electrónico</label>
+                <input 
+                  type="email" 
+                  id="email" 
+                  name="email"
+                  value={registerData.email}
+                  onChange={handleRegisterChange}
+                  className="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="tu@email.com"
+                  required
+                />
+              </div>
+              
+              <div>
+                <label htmlFor="password" className="block text-sm font-medium text-gray-300 mb-1">Contraseña</label>
+                <input 
+                  type="password" 
+                  id="password" 
+                  name="password"
+                  value={registerData.password}
+                  onChange={handleRegisterChange}
+                  className="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Crea una contraseña segura"
+                  required
+                />
+              </div>
+              
+              <div>
+                <label htmlFor="password_confirmation" className="block text-sm font-medium text-gray-300 mb-1">Confirmar contraseña</label>
+                <input 
+                  type="password" 
+                  id="password_confirmation" 
+                  name="password_confirmation"
+                  value={registerData.password_confirmation}
+                  onChange={handleRegisterChange}
+                  className="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Confirma tu contraseña"
+                  required
+                />
+              </div>
+              
+              <div className="flex items-center">
+                <input 
+                  type="checkbox" 
+                  id="terms" 
+                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-600 rounded"
+                  required
+                />
+                <label htmlFor="terms" className="ml-2 block text-sm text-gray-300">
+                  Acepto los <a href="/terminos" className="text-blue-400 hover:underline">términos y condiciones</a>
+                </label>
+              </div>
+              
+              <button 
+                type="submit" 
+                className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors font-medium flex justify-center items-center"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
+                ) : (
+                  "Crear cuenta"
+                )}
+              </button>
+            </form>
+            
+            <div className="mt-4 text-center text-sm text-gray-400">
+              ¿Ya tienes una cuenta?{" "}
+              <button 
+                className="text-blue-400 hover:underline"
+                onClick={openLoginModal}
+              >
+                Inicia sesión
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Login */}
+      {showLoginModal && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
+          <div className="bg-gray-800 rounded-lg max-w-md w-full p-6 relative">
+            <button 
+              onClick={closeModals}
+              className="absolute top-3 right-3 text-gray-400 hover:text-white"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+            
+            <h2 className="text-2xl font-bold mb-6 text-center">Iniciar sesión</h2>
+            
+            {error && (
+              <div className="mb-4 p-3 bg-red-500/20 border border-red-500 rounded-md text-red-300 text-sm">
+                {error}
+              </div>
+            )}
+            
+            <form className="space-y-4" onSubmit={handleLoginSubmit}>
+              <div>
+                <label htmlFor="login-email" className="block text-sm font-medium text-gray-300 mb-1">Correo electrónico</label>
+                <input 
+                  type="email" 
+                  id="login-email" 
+                  name="email"
+                  value={loginData.email}
+                  onChange={handleLoginChange}
+                  className="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="tu@email.com"
+                  required
+                />
+              </div>
+              
+              <div>
+                <label htmlFor="login-password" className="block text-sm font-medium text-gray-300 mb-1">Contraseña</label>
+                <input 
+                  type="password" 
+                  id="login-password" 
+                  name="password"
+                  value={loginData.password}
+                  onChange={handleLoginChange}
+                  className="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Tu contraseña"
+                  required
+                />
+              </div>
+              
+              <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  <input 
+                    type="checkbox" 
+                    id="remember" 
+                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-600 rounded"
+                  />
+                  <label htmlFor="remember" className="ml-2 block text-sm text-gray-300">
+                    Recordarme
+                  </label>
+                </div>
+                <div className="text-sm">
+                  <a href="/recuperar" className="text-blue-400 hover:underline">
+                    ¿Olvidaste tu contraseña?
+                  </a>
+                </div>
+              </div>
+              
+              <button 
+                type="submit" 
+                className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors font-medium flex justify-center items-center"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
+                ) : (
+                  "Iniciar sesión"
+                )}
+              </button>
+            </form>
+            
+            <div className="mt-4 text-center text-sm text-gray-400">
+              ¿No tienes cuenta?{" "}
+              <button 
+                className="text-blue-400 hover:underline"
+                onClick={openRegisterModal}
+              >
+                Regístrate
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
