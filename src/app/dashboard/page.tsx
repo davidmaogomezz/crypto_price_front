@@ -7,6 +7,7 @@ import { getCookie } from '@/utils/cookies';
 import TradingViewChart from '@/components/TradingViewChart';
 import CryptoSelector from '@/components/CryptoSelector';
 import MarketAnalysis from '@/components/MarketAnalysis';
+import { AuthTokens } from '@/services/auth';
 
 // Lista de criptomonedas disponibles
 const AVAILABLE_CRYPTOS = [
@@ -44,7 +45,10 @@ export default function Dashboard() {
     
     // Verificar si hay autenticación en cookies como fallback
     const hasTokenCookie = getCookie('tokens') === 'true';
+    const storedTokens = getCookie('credentials');
+    const parsedTokens = storedTokens ? JSON.parse(storedTokens) as AuthTokens : null;
     console.log('hasTokenCookie:', hasTokenCookie);
+    console.log('parsedTokens:', parsedTokens);
     
     // Establecer un tiempo máximo de carga (5 segundos)
     const maxLoadingTimer = setTimeout(() => {

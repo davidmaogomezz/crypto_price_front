@@ -51,6 +51,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         localStorage.removeItem('user');
         localStorage.removeItem('tokens');
         removeCookie('tokens');
+        removeCookie('credentials');
       } finally {
         // Siempre establecer isLoading a false cuando termine
         setIsLoading(false);
@@ -141,7 +142,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     } finally {
       // Eliminar cookie
-      document.cookie = "tokens=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+      document.cookie = "tokens=; path=/; credentials=; expires=Thu, 01 Jan 1970 00:00:00 GMT";
       
       // Limpiar state y localStorage
       setUser(null);

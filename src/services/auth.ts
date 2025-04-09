@@ -56,6 +56,7 @@ export const register = async (userData: RegisterParams): Promise<{ user: User; 
 
     // Establecer la cookie para el middleware
     setCookie('tokens', 'true');
+    setCookie('credentials', JSON.stringify(tokens));
 
     return { user: data.data, tokens };
   } catch (error) {
@@ -90,6 +91,7 @@ export const login = async (credentials: LoginParams): Promise<{ user: User; tok
 
     // Establecer la cookie para el middleware
     setCookie('tokens', 'true');
+    setCookie('credentials', JSON.stringify(tokens));
 
     return { user: data.data, tokens };
   } catch (error) {
@@ -115,6 +117,7 @@ export const logout = async (tokens: AuthTokens): Promise<boolean> => {
 
   // Eliminar la cookie
   removeCookie('tokens');
+  removeCookie('credentials');
   
   const data = await response.json();
   return data.success;
