@@ -1,13 +1,14 @@
-'use client';
+"use client";
 
-import React, { useEffect, useRef, useState } from 'react';
-import { logDebug, logError } from '@/utils/debug';
+import React, { useEffect, useRef, useState } from "react";
+import { logDebug, logError } from "@/utils/debug";
 
 interface TradingViewChartProps {
   symbol: string;
   interval?: string;
   showRSI?: boolean;
   showBollinger?: boolean;
+  onPriceUpdate?: (price: number) => void;
 }
 
 declare global {
@@ -18,15 +19,16 @@ declare global {
 
 const TradingViewChart: React.FC<TradingViewChartProps> = ({
   symbol,
-  interval = '1',
+  interval = "1",
   showRSI = true,
-  showBollinger = true
+  showBollinger = true,
+  onPriceUpdate,
 }) => {
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   // Función para cargar el script de TradingView
   const loadScript = (): Promise<void> => {
     return new Promise((resolve, reject) => {
@@ -35,9 +37,9 @@ const TradingViewChart: React.FC<TradingViewChartProps> = ({
         return;
       }
 
-      const script = document.createElement('script');
-      script.id = 'tradingview-widget-script';
-      script.src = 'https://s3.tradingview.com/tv.js';
+      const script = document.createElement("script");
+      script.id = "tradingview-widget-script";
+      script.src = "https://s3.tradingview.com/tv.js";
       script.async = true;
       script.onload = () => resolve();
       script.onerror = (error) => reject(error);
@@ -47,17 +49,17 @@ const TradingViewChart: React.FC<TradingViewChartProps> = ({
 
   useEffect(() => {
     let containerElement: HTMLDivElement | null = null;
-    
+
     const cleanupWidget = () => {
       if (widgetRef.current) {
         try {
           // Limpiar el contenedor antes de crear un nuevo widget
           if (chartContainerRef.current) {
-            chartContainerRef.current.innerHTML = '';
+            chartContainerRef.current.innerHTML = "";
           }
           widgetRef.current = null;
         } catch (e) {
-          logError('Error al limpiar el widget', e);
+          logError("Error al limpiar el widget", e);
         }
       }
     };
@@ -66,37 +68,37 @@ const TradingViewChart: React.FC<TradingViewChartProps> = ({
       try {
         setIsLoading(true);
         setError(null);
-        
+
         // Limpiar el widget anterior si existe
         cleanupWidget();
-        
+
         // Cargar el script de TradingView
         await loadScript();
-        
+
         // Verificar si el contenedor de referencia existe
         if (!chartContainerRef.current) {
-          setError('Contenedor de gráfico no encontrado');
+          setError("Contenedor de gráfico no encontrado");
           setIsLoading(false);
           return;
         }
-        
+
         // Limpiar el contenedor para asegurarnos de que esté vacío
-        chartContainerRef.current.innerHTML = '';
-        
+        chartContainerRef.current.innerHTML = "";
+
         // Crear un contenedor para el widget de TradingView
-        containerElement = document.createElement('div');
-        containerElement.id = 'tradingview_chart_container';
-        containerElement.style.width = '100%';
-        containerElement.style.height = '100%';
-        containerElement.style.minHeight = '100%'; // Asegurar altura mínima
-        containerElement.style.position = 'absolute'; // Asegurar que ocupa todo el espacio
-        
+        containerElement = document.createElement("div");
+        containerElement.id = "tradingview_chart_container";
+        containerElement.style.width = "100%";
+        containerElement.style.height = "100%";
+        containerElement.style.minHeight = "100%"; // Asegurar altura mínima
+        containerElement.style.position = "absolute"; // Asegurar que ocupa todo el espacio
+
         // Añadir el contenedor al DOM
         chartContainerRef.current.appendChild(containerElement);
-        
+
         // Estudios a mostrar
         const studies = [];
-        
+
         // Añadir RSI con configuración personalizada
         if (showRSI) {
           studies.push({
@@ -108,7 +110,7 @@ const TradingViewChart: React.FC<TradingViewChartProps> = ({
             },
           });
         }
-        
+
         // Añadir Bollinger Bands si está habilitado
         if (showBollinger) {
           studies.push({
@@ -119,7 +121,7 @@ const TradingViewChart: React.FC<TradingViewChartProps> = ({
             },
           });
         }
-        
+
         // Añadir medias móviles simples siempre
         studies.push({
           id: "MASimple@tv-basicstudies",
@@ -128,7 +130,7 @@ const TradingViewChart: React.FC<TradingViewChartProps> = ({
             color: "#00FF00", // Verde brillante para SMA9
           },
         });
-        
+
         studies.push({
           id: "MASimple@tv-basicstudies",
           inputs: {
@@ -136,10 +138,10 @@ const TradingViewChart: React.FC<TradingViewChartProps> = ({
             color: "#FF00FF", // Magenta para SMA21
           },
         });
-        
+
         // Crear el widget
         const widget = new window.TradingView.widget({
-          container_id: 'tradingview_chart_container',
+          container_id: "tradingview_chart_container",
           autosize: true,
           width: "100%",
           symbol: `BINANCE:${symbol}`,
@@ -171,36 +173,37 @@ const TradingViewChart: React.FC<TradingViewChartProps> = ({
           withdateranges: true,
           allow_symbol_change: true,
         });
-        
+
         // Asegurarse de que el widget se redimensione cuando cambie el tamaño de la ventana
         window.addEventListener("resize", () => {
           if (widget && widget.resize) {
             widget.resize();
           }
         });
-        
+
         // Guardar referencia al widget
         widgetRef.current = widget;
-        
-        logDebug('TradingView widget inicializado correctamente', symbol);
-        
+
+        logDebug("TradingView widget inicializado correctamente", symbol);
+
         // Cuando el iframe se haya cargado, ocultar el spinner
         const checkIfWidgetLoaded = setInterval(() => {
-          const iframe = document.querySelector('#tradingview_chart_container iframe');
+          const iframe = document.querySelector(
+            "#tradingview_chart_container iframe"
+          );
           if (iframe) {
             clearInterval(checkIfWidgetLoaded);
             setIsLoading(false);
           }
         }, 100);
-        
+
         // Timeout de seguridad por si acaso
         setTimeout(() => {
           setIsLoading(false);
         }, 5000);
-        
       } catch (error) {
-        logError('Error al inicializar el widget', error);
-        setError('No se pudo cargar el gráfico de TradingView');
+        logError("Error al inicializar el widget", error);
+        setError("No se pudo cargar el gráfico de TradingView");
         setIsLoading(false);
       }
     };
@@ -211,7 +214,7 @@ const TradingViewChart: React.FC<TradingViewChartProps> = ({
     return () => {
       cleanupWidget();
       // Eliminar event listeners
-      window.removeEventListener('resize', () => {
+      window.removeEventListener("resize", () => {
         if (widgetRef.current && widgetRef.current.resize) {
           widgetRef.current.resize();
         }
@@ -219,14 +222,35 @@ const TradingViewChart: React.FC<TradingViewChartProps> = ({
     };
   }, [symbol, interval, showRSI, showBollinger]);
 
+  useEffect(() => {
+    // Simular obtención de precio inicial (esto dependerá de tu implementación actual)
+    const initialPrice = 50000; // Un valor por defecto
+
+    // Enviar precio al componente padre
+    if (onPriceUpdate) {
+      onPriceUpdate(initialPrice);
+    }
+
+    // Configurar un listener para actualizaciones de precio desde TradingView
+    const handlePriceUpdate = (price: number) => {
+      if (onPriceUpdate) {
+        onPriceUpdate(price);
+      }
+    };
+
+    // Suponiendo que tienes algún método para obtener actualizaciones de precio
+    // Aquí deberías conectar tu listener actual
+
+    return () => {
+      // Limpiar listener si es necesario
+    };
+  }, [onPriceUpdate, symbol]);
+
   return (
     <div className="relative w-full h-full bg-gray-800 rounded-lg overflow-hidden">
       {/* Contenedor del gráfico - asegurar que ocupa todo el espacio */}
-      <div 
-        ref={chartContainerRef} 
-        className="absolute inset-0 w-full h-full"
-      />
-      
+      <div ref={chartContainerRef} className="absolute inset-0 w-full h-full" />
+
       {/* Spinner de carga */}
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center bg-gray-800 bg-opacity-70 z-10">
@@ -236,13 +260,13 @@ const TradingViewChart: React.FC<TradingViewChartProps> = ({
           </div>
         </div>
       )}
-      
+
       {/* Mensaje de error */}
       {error && (
         <div className="absolute inset-0 flex items-center justify-center bg-gray-800 bg-opacity-70 z-10">
           <div className="bg-red-900/50 border border-red-500 rounded-lg p-4 max-w-md text-center">
             <p className="text-red-200 mb-2">{error}</p>
-            <button 
+            <button
               onClick={() => window.location.reload()}
               className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors"
             >
