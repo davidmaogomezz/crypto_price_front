@@ -1,3 +1,4 @@
+import { BaseApiService } from "./BaseApiService";
 import { AuthTokens } from "./auth";
 
 export interface TechnicalIndicators {
@@ -76,66 +77,92 @@ export interface TechnicalAnalysisResponse {
   data: TechnicalAnalysis[];
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3005';
+export interface TechnicalAnalysisOptions {
+  interval?: string;
+  page?: number;
+  per_page?: number;
+  recommendation?: string;
+  min_confidence?: number;
+  date_from?: string;
+  date_to?: string;
+}
 
+class TechnicalAnalysisService extends BaseApiService {
+  /**
+   * Obtiene el análisis técnico para un símbolo específico
+   */
+  async getTechnicalAnalysis(symbol: string, tokens?: AuthTokens | null): Promise<TechnicalAnalysis> {
+    const providedTokens = tokens || this.getAuthTokens();
+
+    const params = {
+      symbol: symbol,
+      interval: '1m'
+    };
+
+    return this.request<TechnicalAnalysis>(
+      `/api/v1/technical_analyses${this.buildQueryString(params)}`
+    );
+  }
+
+  /**
+   * Obtiene el historial de análisis técnico con opciones de paginación y filtrado
+   */
+  async getTechnicalAnalysisHistory(
+    symbol: string,
+    tokens: AuthTokens | null = null,
+    page: number = 1,
+    perPage: number = 15,
+    options: Partial<TechnicalAnalysisOptions> = {}
+  ): Promise<TechnicalAnalysisResponse> {
+    const params = {
+      symbol,
+      interval: options.interval || '1m',
+      page,
+      per_page: perPage,
+      recommendation: options.recommendation,
+      min_confidence: options.min_confidence,
+      date_from: options.date_from,
+      date_to: options.date_to
+    };
+
+    return this.request<TechnicalAnalysisResponse>(
+      `/api/v1/technical_analyses${this.buildQueryString(params)}`
+    );
+  }
+
+  /**
+   * Obtiene oportunidades de trading basadas en análisis técnico
+   */
+  async getTradingOpportunities(
+    minConfidence: number = 65,
+    maxVolatility: number = 1.5,
+    limit: number = 10
+  ): Promise<any[]> {
+    const params = {
+      min_confidence: minConfidence,
+      max_volatility: maxVolatility,
+      limit
+    };
+
+    return this.request<any[]>(
+      `/api/v1/technical_analyses/opportunities${this.buildQueryString(params)}`
+    );
+  }
+}
+
+// Exportar una instancia única del servicio para uso en la aplicación
+export const technicalAnalysisService = new TechnicalAnalysisService();
+
+// Mantener las funciones anteriores para compatibilidad con el código existente
 export const getTechnicalAnalysis = async (symbol: string, tokens: AuthTokens | null): Promise<TechnicalAnalysis> => {
-  if (!tokens) {
-    throw new Error('No hay credenciales de autenticación');
-  }
-  console.log('Tokens:', tokens);
-  try {
-    const response = await fetch(`${API_URL}/api/v1/technical_analyses?symbol=${symbol}&interval=1m`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'access-token': tokens["access-token"],
-        'client': tokens.client,
-        'uid': tokens.uid
-      }
-    });
-
-    if (!response.ok) {
-      throw new Error(`Error de API: ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Error obteniendo análisis técnico:', error);
-    throw error;
-  }
+  return technicalAnalysisService.getTechnicalAnalysis(symbol, tokens);
 };
 
 export const getTechnicalAnalysisHistory = async (
-  symbol: string, 
-  tokens: AuthTokens | null, 
-  page: number = 1, 
+  symbol: string,
+  tokens: AuthTokens | null,
+  page: number = 1,
   perPage: number = 15
 ): Promise<TechnicalAnalysisResponse> => {
-  if (!tokens) {
-    throw new Error('No hay credenciales de autenticación');
-  }
-  
-  try {
-    const response = await fetch(
-      `${API_URL}/api/v1/technical_analyses?symbol=${symbol}&interval=1m&page=${page}&per_page=${perPage}`, 
-      {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'access-token': tokens["access-token"],
-          'client': tokens.client,
-          'uid': tokens.uid
-        }
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Error de API: ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Error obteniendo historial de análisis técnico:', error);
-    throw error;
-  }
+  return technicalAnalysisService.getTechnicalAnalysisHistory(symbol, tokens, page, perPage);
 };

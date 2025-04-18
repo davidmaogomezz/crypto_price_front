@@ -7,6 +7,7 @@ import { getCookie } from '@/utils/cookies';
 import TradingViewChart from '@/components/TradingViewChart';
 import CryptoSelector from '@/components/CryptoSelector';
 import MarketAnalysis from '@/components/MarketAnalysis';
+import BalanceModal from '@/components/BalanceModal';
 import { AuthTokens } from '@/services/auth';
 
 // Lista de criptomonedas disponibles
@@ -39,6 +40,9 @@ export default function Dashboard() {
   const [showRSI, setShowRSI] = useState(true);
   const [showBollinger, setShowBollinger] = useState(true);
   const [chartError, setChartError] = useState<string | null>(null);
+  
+  // Estado para el modal de balances
+  const [isBalanceModalOpen, setIsBalanceModalOpen] = useState(false);
 
   useEffect(() => {
     console.log('Dashboard useEffect - Auth state:', { isLoading, isAuthenticated });
@@ -121,6 +125,17 @@ export default function Dashboard() {
         </div>
         
         <div className="flex items-center gap-4">
+          {/* Botón de balances */}
+          <button 
+            onClick={() => setIsBalanceModalOpen(true)}
+            className="px-3 py-1 bg-green-600 text-white text-sm rounded-md hover:bg-green-700 transition-colors flex items-center gap-1"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Balances
+          </button>
+
           <p className="text-sm text-gray-400 hidden md:block">
             {user?.first_name} {user?.last_name}
           </p>
@@ -221,6 +236,12 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+
+      {/* Modal de balances */}
+      <BalanceModal 
+        isOpen={isBalanceModalOpen} 
+        onClose={() => setIsBalanceModalOpen(false)} 
+      />
     </div>
   );
 }
