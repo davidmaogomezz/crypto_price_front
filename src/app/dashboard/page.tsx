@@ -9,7 +9,9 @@ import CryptoSelector from "@/components/CryptoSelector";
 import MarketAnalysis from "@/components/MarketAnalysis";
 import BalanceModal from "@/components/BalanceModal";
 import TradingModal from "@/components/TradingModal";
+import TestnetToggle from "@/components/TestnetToggle";
 import { AuthTokens } from "@/services/auth";
+import { getProfile, UserProfile } from "@/services/userService";
 
 // Lista de criptomonedas disponibles
 const AVAILABLE_CRYPTOS = [
@@ -49,6 +51,11 @@ export default function Dashboard() {
   // Precio actual para usar en el modal de trading
   const [currentPrice, setCurrentPrice] = useState<number>(0);
 
+  // Estado para el perfil de usuario
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [isTestnetMode, setIsTestnetMode] = useState<boolean>(false);
+  const [isProfileLoading, setIsProfileLoading] = useState<boolean>(true);
+
   useEffect(() => {
     console.log("Dashboard useEffect - Auth state:", {
       isLoading,
@@ -81,6 +88,9 @@ export default function Dashboard() {
       } else {
         console.log("Autenticado, mostrando dashboard");
         setIsPageLoading(false);
+
+        // Cargar el perfil del usuario cuando estamos autenticados
+        loadUserProfile();
       }
     }
 
@@ -88,6 +98,21 @@ export default function Dashboard() {
       clearTimeout(maxLoadingTimer);
     };
   }, [isLoading, isAuthenticated, router, isPageLoading]);
+
+  // Función para cargar el perfil del usuario
+  const loadUserProfile = async () => {
+    try {
+      setIsProfileLoading(true);
+      const profile = await getProfile();
+      setUserProfile(profile);
+      setIsTestnetMode(profile.mode_testnet);
+      console.log("Perfil de usuario cargado:", profile);
+    } catch (error) {
+      console.error("Error al cargar el perfil del usuario:", error);
+    } finally {
+      setIsProfileLoading(false);
+    }
+  };
 
   // Mostrar spinner solo por un tiempo razonable, con un mensaje después de 3 segundos
   const [showLoadingMessage, setShowLoadingMessage] = useState(false);
@@ -105,6 +130,12 @@ export default function Dashboard() {
   // Función para actualizar el precio actual desde el componente TradingViewChart
   const handlePriceUpdate = (price: number) => {
     setCurrentPrice(price);
+  };
+
+  // Función para manejar las actualizaciones del perfil
+  const handleProfileUpdate = (updatedProfile: UserProfile) => {
+    setUserProfile(updatedProfile);
+    setIsTestnetMode(updatedProfile.mode_testnet);
   };
 
   if (isLoading || isPageLoading) {
@@ -149,6 +180,18 @@ export default function Dashboard() {
         </div>
 
         <div className="flex items-center gap-3">
+          {/* Indicador de modo testnet */}
+          {isProfileLoading ? (
+            <div className="px-3 py-1 bg-gray-700 text-gray-400 text-sm rounded-md">
+              Cargando...
+            </div>
+          ) : (
+            <TestnetToggle
+              initialIsTestnet={isTestnetMode}
+              onUpdate={handleProfileUpdate}
+            />
+          )}
+
           {/* Botón de trading */}
           <button
             onClick={() => setIsTradingModalOpen(true)}
@@ -194,7 +237,8 @@ export default function Dashboard() {
           </button>
 
           <p className="text-sm text-gray-400 hidden md:block">
-            {user?.first_name} {user?.last_name}
+            {userProfile?.first_name || user?.first_name}{" "}
+            {userProfile?.last_name || user?.last_name}
           </p>
           <button
             onClick={() => logout()}
