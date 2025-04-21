@@ -8,7 +8,7 @@ import TradingViewChart from "@/components/TradingViewChart";
 import CryptoSelector from "@/components/CryptoSelector";
 import MarketAnalysis from "@/components/MarketAnalysis";
 import BalanceModal from "@/components/BalanceModal";
-import TradingModal from "@/components/TradingModal";
+import OrderModal from "@/components/OrderModal";
 import TestnetToggle from "@/components/TestnetToggle";
 import { AuthTokens } from "@/services/auth";
 import { getProfile, UserProfile } from "@/services/userService";
@@ -47,7 +47,7 @@ export default function Dashboard() {
   // Estado para el modal de balances
   const [isBalanceModalOpen, setIsBalanceModalOpen] = useState(false);
   // Estado para el modal de trading
-  const [isTradingModalOpen, setIsTradingModalOpen] = useState(false);
+  const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
   // Precio actual para usar en el modal de trading
   const [currentPrice, setCurrentPrice] = useState<number>(0);
 
@@ -194,7 +194,7 @@ export default function Dashboard() {
 
           {/* Botón de trading */}
           <button
-            onClick={() => setIsTradingModalOpen(true)}
+            onClick={() => setIsOrderModalOpen(true)}
             className="px-3 py-1 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 transition-colors flex items-center gap-1"
           >
             <svg
@@ -264,7 +264,7 @@ export default function Dashboard() {
 
               {/* Botón de operación rápida */}
               <button
-                onClick={() => setIsTradingModalOpen(true)}
+                onClick={() => setIsOrderModalOpen(true)}
                 className="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-3 py-1 text-sm flex items-center gap-1"
               >
                 <svg
@@ -368,9 +368,9 @@ export default function Dashboard() {
       />
 
       {/* Modal de trading */}
-      <TradingModal
-        isOpen={isTradingModalOpen}
-        onClose={() => setIsTradingModalOpen(false)}
+      <OrderModal
+        isOpen={isOrderModalOpen}
+        onClose={() => setIsOrderModalOpen(false)}
         symbol={selectedSymbol}
         currentPrice={currentPrice}
       />
