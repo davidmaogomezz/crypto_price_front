@@ -9,6 +9,7 @@ import CryptoSelector from "@/components/CryptoSelector";
 import MarketAnalysis from "@/components/MarketAnalysis";
 import BalanceModal from "@/components/BalanceModal";
 import OrderModal from "@/components/OrderModal";
+import BotListModal from "@/components/BotListModal";
 import TestnetToggle from "@/components/TestnetToggle";
 import { AuthTokens } from "@/services/auth";
 import { getProfile, UserProfile } from "@/services/userService";
@@ -48,6 +49,8 @@ export default function Dashboard() {
   const [isBalanceModalOpen, setIsBalanceModalOpen] = useState(false);
   // Estado para el modal de trading
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
+  // Estado para el modal de bots
+  const [isBotModalOpen, setIsBotModalOpen] = useState(false);
   // Precio actual para usar en el modal de trading
   const [currentPrice, setCurrentPrice] = useState<number>(0);
 
@@ -192,6 +195,28 @@ export default function Dashboard() {
             />
           )}
 
+          {/* Botón de bots de trading */}
+          <button
+            onClick={() => setIsBotModalOpen(true)}
+            className="px-3 py-1 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 transition-colors flex items-center gap-1"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+              />
+            </svg>
+            Bots
+          </button>
+
           {/* Botón de trading */}
           <button
             onClick={() => setIsOrderModalOpen(true)}
@@ -261,28 +286,6 @@ export default function Dashboard() {
                 onSymbolChange={setSelectedSymbol}
                 availableSymbols={AVAILABLE_CRYPTOS}
               />
-
-              {/* Botón de operación rápida */}
-              <button
-                onClick={() => setIsOrderModalOpen(true)}
-                className="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-3 py-1 text-sm flex items-center gap-1"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 4v16m8-8H4"
-                  />
-                </svg>
-                $
-              </button>
             </div>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -373,6 +376,12 @@ export default function Dashboard() {
         onClose={() => setIsOrderModalOpen(false)}
         symbol={selectedSymbol}
         currentPrice={currentPrice}
+      />
+
+      {/* Modal de bots */}
+      <BotListModal
+        isOpen={isBotModalOpen}
+        onClose={() => setIsBotModalOpen(false)}
       />
     </div>
   );
