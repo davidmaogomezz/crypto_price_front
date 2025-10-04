@@ -3,11 +3,13 @@
 import React, { useState, useEffect } from "react";
 import { createSimpleBot, SimpleBotCreationData } from "@/services/simpleBotService";
 import { useAlerts } from "@/contexts/AlertContext";
+import { UserProfile } from "@/services/userService";
 
 interface SimpleBotCreationModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onBotCreated: () => void; // Callback para recargar la lista después de crear un bot
+  onBotCreated: () => void;
+  userProfile?: UserProfile | null; // Agregar perfil del usuario
 }
 
 // Lista de criptomonedas disponibles
@@ -26,6 +28,7 @@ const SimpleBotCreationModal: React.FC<SimpleBotCreationModalProps> = ({
   isOpen,
   onClose,
   onBotCreated,
+  userProfile, // Recibir perfil del usuario
 }) => {
   const { showSuccess, showError } = useAlerts();
   
@@ -149,8 +152,18 @@ const SimpleBotCreationModal: React.FC<SimpleBotCreationModalProps> = ({
         }
       }
 
+      // Mostrar advertencia sobre el modo de creación
+      const currentMode = userProfile?.mode_testnet ? 'testnet' : 'real';
+      const modeMessage = userProfile?.mode_testnet 
+        ? 'Este bot se creará en modo TESTNET (pruebas).'
+        : 'Este bot se creará en modo REAL (fondos reales).';
+      
+      if (!confirm(`${modeMessage} ¿Continuar?`)) {
+        return;
+      }
+
       await createSimpleBot(formData);
-      showSuccess("Bot creado con éxito");
+      showSuccess(`Bot creado con éxito en modo ${currentMode}`);
       setSuccess(true);
       onBotCreated(); // Recargar la lista de bots
       
@@ -417,9 +430,21 @@ const SimpleBotCreationModal: React.FC<SimpleBotCreationModalProps> = ({
       <div className="bg-gray-800 rounded-lg max-w-md w-full flex flex-col max-h-[90vh]">
         {/* Header del modal */}
         <div className="flex justify-between items-center border-b border-gray-700 px-6 py-4">
-          <h2 className="text-xl font-bold text-white">
-            Crear nuevo bot simple
-          </h2>
+          <div>
+            <h2 className="text-xl font-bold text-white">
+              Crear nuevo bot simple
+            </h2>
+            {/* Mostrar modo de creación */}
+            {userProfile && (
+              <div className={`mt-1 px-2 py-1 rounded text-xs inline-block ${
+                userProfile.mode_testnet
+                  ? 'bg-purple-600/20 text-purple-400 border border-purple-600/50'
+                  : 'bg-red-600/20 text-red-400 border border-red-600/50'
+              }`}>
+                Se creará en modo {userProfile.mode_testnet ? 'Testnet' : 'Real'}
+              </div>
+            )}
+          </div>
           <button onClick={onClose} className="text-gray-400 hover:text-white">
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
               <path

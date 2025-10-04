@@ -23,6 +23,9 @@ export interface SimpleBot {
   trailing_stop_enabled: boolean;
   trailing_stop_percentage: string | number;
   trailing_stop_activation_percentage: string | number;
+  // Campo para indicar en qué modo fue creado
+  created_in_testnet: boolean;
+  creation_mode?: string; // Campo calculado del backend
   created_at: string;
   updated_at: string;
 }
@@ -55,6 +58,7 @@ export interface SimpleBotsListResponse {
     pages: number;
     prev: number | null;
     next: number | null;
+    current_mode: string; // Nuevo: modo actual del usuario
   };
   data: SimpleBot[];
 }

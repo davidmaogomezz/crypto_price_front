@@ -14,6 +14,7 @@ import TestnetToggle from "@/components/TestnetToggle";
 import { AuthTokens } from "@/services/auth";
 import { getProfile, UserProfile } from "@/services/userService";
 import SimpleBotListModal from "@/components/SimpleBotListModal";
+import BinanceConfigModal from "@/components/BinanceConfigModal";
 
 // Lista de criptomonedas disponibles
 const AVAILABLE_CRYPTOS = [
@@ -61,6 +62,9 @@ export default function Dashboard() {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [isTestnetMode, setIsTestnetMode] = useState<boolean>(false);
   const [isProfileLoading, setIsProfileLoading] = useState<boolean>(true);
+
+  // Estado para el modal de configuración de Binance
+  const [isBinanceConfigModalOpen, setIsBinanceConfigModalOpen] = useState(false);
 
   useEffect(() => {
     console.log("Dashboard useEffect - Auth state:", {
@@ -144,6 +148,42 @@ export default function Dashboard() {
     setIsTestnetMode(updatedProfile.mode_testnet);
   };
 
+  // Verificar si el usuario tiene credenciales configuradas
+  const hasAnyCredentials = userProfile?.has_production_credentials || 
+    userProfile?.has_testnet_credentials || 
+    userProfile?.binance_api_key || 
+    userProfile?.binance_test_api_key;
+
+  // Función para manejar click en bots cuando no hay credenciales
+  const handleBotsClick = () => {
+    if (!hasAnyCredentials) {
+      alert("Debes configurar tus credenciales de Binance antes de usar los bots de trading.");
+      setIsBinanceConfigModalOpen(true);
+      return;
+    }
+    setIsSimpleBotModalOpen(true);
+  };
+
+  // Función para manejar click en trading cuando no hay credenciales
+  const handleTradingClick = () => {
+    if (!hasAnyCredentials) {
+      alert("Debes configurar tus credenciales de Binance antes de realizar operaciones de trading.");
+      setIsBinanceConfigModalOpen(true);
+      return;
+    }
+    setIsOrderModalOpen(true);
+  };
+
+  // Función para manejar click en balances cuando no hay credenciales
+  const handleBalancesClick = () => {
+    if (!hasAnyCredentials) {
+      alert("Debes configurar tus credenciales de Binance antes de consultar tus balances.");
+      setIsBinanceConfigModalOpen(true);
+      return;
+    }
+    setIsBalanceModalOpen(true);
+  };
+
   if (isLoading || isPageLoading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-900 text-white">
@@ -191,38 +231,35 @@ export default function Dashboard() {
           ) : (
             <TestnetToggle
               initialIsTestnet={isTestnetMode}
+              userProfile={userProfile}
               onUpdate={handleProfileUpdate}
             />
           )}
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Botón de bots de trading avanzados */}
-          {/* <button
-            onClick={() => setIsBotModalOpen(true)}
-            className="px-3 py-1 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 transition-colors flex items-center gap-1"
+          {/* Botón de configuración de API */}
+          <button
+            onClick={() => setIsBinanceConfigModalOpen(true)}
+            className="px-3 py-1 bg-gray-600 text-white text-sm rounded-md hover:bg-gray-700 transition-colors flex items-center gap-1"
+            title="Configurar API Binance"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-              />
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            Bots Avanzados
-          </button> */}
-          
+            API
+          </button>
+
           {/* Botón de bots de trading simples */}
           <button
-            onClick={() => setIsSimpleBotModalOpen(true)}
-            className="px-3 py-1 bg-teal-600 text-white text-sm rounded-md hover:bg-teal-700 transition-colors flex items-center gap-1"
+            onClick={handleBotsClick}
+            className={`px-3 py-1 text-white text-sm rounded-md transition-colors flex items-center gap-1 ${
+              hasAnyCredentials 
+                ? "bg-teal-600 hover:bg-teal-700" 
+                : "bg-gray-500 hover:bg-gray-600"
+            }`}
+            title={hasAnyCredentials ? "Gestionar bots de trading" : "Configura credenciales de Binance"}
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <rect x="5" y="4" width="14" height="16" rx="2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -237,12 +274,22 @@ export default function Dashboard() {
               <path d="M17 3v2" strokeWidth="2" strokeLinecap="round" />
             </svg>
             Bots
+            {!hasAnyCredentials && (
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.368 18.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            )}
           </button>
 
           {/* Botón de trading */}
           <button
-            onClick={() => setIsOrderModalOpen(true)}
-            className="px-3 py-1 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 transition-colors flex items-center gap-1"
+            onClick={handleTradingClick}
+            className={`px-3 py-1 text-white text-sm rounded-md transition-colors flex items-center gap-1 ${
+              hasAnyCredentials 
+                ? "bg-blue-600 hover:bg-blue-700" 
+                : "bg-gray-500 hover:bg-gray-600"
+            }`}
+            title={hasAnyCredentials ? "Realizar operaciones de trading" : "Configura credenciales de Binance"}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -259,12 +306,22 @@ export default function Dashboard() {
               />
             </svg>
             $
+            {!hasAnyCredentials && (
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.368 18.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            )}
           </button>
 
           {/* Botón de balances */}
           <button
-            onClick={() => setIsBalanceModalOpen(true)}
-            className="px-3 py-1 bg-green-600 text-white text-sm rounded-md hover:bg-green-700 transition-colors flex items-center gap-1"
+            onClick={handleBalancesClick}
+            className={`px-3 py-1 text-white text-sm rounded-md transition-colors flex items-center gap-1 ${
+              hasAnyCredentials 
+                ? "bg-green-600 hover:bg-green-700" 
+                : "bg-gray-500 hover:bg-gray-600"
+            }`}
+            title={hasAnyCredentials ? "Ver balances de Binance" : "Configura credenciales de Binance"}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -281,6 +338,11 @@ export default function Dashboard() {
               />
             </svg>
             Balances
+            {!hasAnyCredentials && (
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.368 18.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            )}
           </button>
 
           <button
@@ -406,6 +468,14 @@ export default function Dashboard() {
       <SimpleBotListModal
         isOpen={isSimpleBotModalOpen}
         onClose={() => setIsSimpleBotModalOpen(false)}
+      />
+
+      {/* Modal de configuración de Binance */}
+      <BinanceConfigModal
+        isOpen={isBinanceConfigModalOpen}
+        onClose={() => setIsBinanceConfigModalOpen(false)}
+        userProfile={userProfile}
+        onUpdate={handleProfileUpdate}
       />
     </div>
   );

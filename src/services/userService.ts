@@ -7,6 +7,14 @@ export interface UserProfile {
   first_name: string;
   last_name: string;
   mode_testnet: boolean;
+  binance_api_key?: string;
+  binance_api_secret?: string;
+  binance_test_api_key?: string;
+  binance_test_api_secret?: string;
+  // Campos calculados
+  has_production_credentials?: boolean;
+  has_testnet_credentials?: boolean;
+  can_switch_to_production?: boolean;
 }
 
 export interface UpdateUserProfileParams {
@@ -15,6 +23,16 @@ export interface UpdateUserProfileParams {
   last_name?: string;
   email?: string;
   mode_testnet?: boolean;
+  binance_api_key?: string;
+  binance_api_secret?: string;
+  binance_test_api_key?: string;
+  binance_test_api_secret?: string;
+}
+
+export interface BinanceCredentialsValidation {
+  valid: boolean;
+  error?: string;
+  message?: string;
 }
 
 interface UserProfileResponse {
@@ -47,6 +65,28 @@ class UserService extends BaseApiService {
   async toggleTestnetMode(enableTestnet: boolean): Promise<UserProfile> {
     return this.updateProfile({ mode_testnet: enableTestnet });
   }
+
+  /**
+   * Valida credenciales de Binance
+   */
+  async validateBinanceCredentials(
+    apiKey: string, 
+    apiSecret: string, 
+    isTestnet: boolean
+  ): Promise<BinanceCredentialsValidation> {
+    const response = await this.request<BinanceCredentialsValidation>(
+      '/api/v1/user/validate_binance_credentials',
+      {
+        method: 'POST',
+        body: {
+          api_key: apiKey,
+          api_secret: apiSecret,
+          is_testnet: isTestnet
+        }
+      }
+    );
+    return response;
+  }
 }
 
 // Exportar una instancia única del servicio para uso en la aplicación
@@ -63,4 +103,12 @@ export const updateProfile = async (data: UpdateUserProfileParams): Promise<User
 
 export const toggleTestnetMode = async (enableTestnet: boolean): Promise<UserProfile> => {
   return userService.toggleTestnetMode(enableTestnet);
+};
+
+export const validateBinanceCredentials = async (
+  apiKey: string, 
+  apiSecret: string, 
+  isTestnet: boolean
+): Promise<BinanceCredentialsValidation> => {
+  return userService.validateBinanceCredentials(apiKey, apiSecret, isTestnet);
 };

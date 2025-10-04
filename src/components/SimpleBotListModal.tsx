@@ -136,6 +136,16 @@ const SimpleBotListModal: React.FC<SimpleBotListModalProps> = ({
         <div className="flex justify-between items-center border-b border-gray-700 px-6 py-4">
           <h2 className="text-xl font-bold text-white">
             Bots de Trading Simples
+            {/* Mostrar modo actual */}
+            {bots.length > 0 && (
+              <span className={`ml-2 px-2 py-1 rounded text-xs ${
+                bots[0]?.created_in_testnet 
+                  ? 'bg-purple-600/20 text-purple-400 border border-purple-600/50'
+                  : 'bg-red-600/20 text-red-400 border border-red-600/50'
+              }`}>
+                Modo {bots[0]?.created_in_testnet ? 'Testnet' : 'Real'}
+              </span>
+            )}
           </h2>
           <button onClick={onClose} className="text-gray-400 hover:text-white">
             <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -229,7 +239,17 @@ const SimpleBotListModal: React.FC<SimpleBotListModalProps> = ({
                       className="border-t border-gray-700 hover:bg-gray-700/40"
                     >
                       <td className="px-4 py-3 font-medium text-white">
-                        {bot.name}
+                        <div className="flex items-center gap-2">
+                          <span>{bot.name}</span>
+                          {/* Indicador de modo de creación */}
+                          <span className={`px-1.5 py-0.5 rounded text-xs ${
+                            bot.created_in_testnet
+                              ? 'bg-purple-900/50 text-purple-300'
+                              : 'bg-red-900/50 text-red-300'
+                          }`}>
+                            {bot.created_in_testnet ? 'T' : 'R'}
+                          </span>
+                        </div>
                       </td>
                       <td className="px-4 py-3">{bot.symbol}</td>
                       <td className="px-4 py-3">

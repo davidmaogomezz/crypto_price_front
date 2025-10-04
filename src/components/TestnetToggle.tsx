@@ -3,12 +3,14 @@ import { toggleTestnetMode, UserProfile } from "@/services/userService";
 
 interface TestnetToggleProps {
   initialIsTestnet: boolean;
+  userProfile?: UserProfile | null;
   onUpdate?: (updatedProfile: UserProfile) => void;
   className?: string;
 }
 
 const TestnetToggle: React.FC<TestnetToggleProps> = ({
   initialIsTestnet,
+  userProfile,
   onUpdate,
   className = "",
 }) => {
@@ -17,11 +19,24 @@ const TestnetToggle: React.FC<TestnetToggleProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [showTooltip, setShowTooltip] = useState<boolean>(false);
 
+  // Verificar si el usuario puede cambiar a producción
+  const canSwitchToProduction =
+    userProfile?.has_production_credentials ||
+    (userProfile?.binance_api_key && userProfile?.binance_api_secret);
+
   const handleToggle = async () => {
     try {
       setIsLoading(true);
       setError(null);
       const newState = !isTestnet;
+
+      // Si intenta cambiar a producción sin credenciales, mostrar error
+      if (isTestnet && !canSwitchToProduction) {
+        setError(
+          "Debes configurar tus credenciales de producción antes de cambiar al modo real"
+        );
+        return;
+      }
 
       // Confirmar antes de cambiar al modo real
       if (
@@ -47,17 +62,20 @@ const TestnetToggle: React.FC<TestnetToggleProps> = ({
     }
   };
 
+  const isDisabled = isLoading || (isTestnet && !canSwitchToProduction);
+
   return (
     <div className={`relative ${className}`}>
       <button
         onClick={handleToggle}
-        disabled={isLoading}
+        disabled={isDisabled}
         onMouseEnter={() => setShowTooltip(true)}
         onMouseLeave={() => setShowTooltip(false)}
         className={`
           px-3 py-1 rounded-md text-white text-sm font-medium transition-colors
           flex items-center gap-2
           ${isLoading ? "opacity-50 cursor-wait" : ""}
+          ${isDisabled && !isLoading ? "opacity-50 cursor-not-allowed" : ""}
           ${
             isTestnet
               ? "bg-purple-600 hover:bg-purple-700"
@@ -105,7 +123,9 @@ const TestnetToggle: React.FC<TestnetToggleProps> = ({
         <div className="absolute left-1/2 transform -translate-x-1/2 bottom-full mb-2 w-56 px-3 py-2 bg-gray-800 text-white text-xs rounded shadow-lg z-50">
           <p>
             {isTestnet
-              ? "En modo testnet, todas las operaciones se realizan en un entorno de prueba sin afectar a fondos reales."
+              ? canSwitchToProduction
+                ? "En modo testnet, todas las operaciones se realizan en un entorno de prueba sin afectar a fondos reales."
+                : "Configura tus credenciales de producción para poder cambiar al modo real."
               : "¡Advertencia! En modo real, las operaciones afectarán a tus fondos reales en Binance."}
           </p>
           <div className="absolute left-1/2 transform -translate-x-1/2 top-full -mt-1 border-solid border-t-gray-800 border-t-4 border-x-transparent border-x-4 border-b-0"></div>
@@ -113,7 +133,7 @@ const TestnetToggle: React.FC<TestnetToggleProps> = ({
       )}
 
       {error && (
-        <div className="absolute left-0 transform -translate-y-full -top-2 w-64 bg-red-600/90 text-white text-xs p-2 rounded shadow-lg">
+        <div className="absolute left-0 transform -translate-y-full -top-2 w-64 bg-red-600/90 text-white text-xs p-2 rounded shadow-lg z-10">
           {error}
         </div>
       )}

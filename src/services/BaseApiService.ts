@@ -111,7 +111,11 @@ export abstract class BaseApiService {
         );
       }
 
-      const data = await response.json();
+      let data: any = null;
+      const text = await response.text();
+      if (text) {
+        data = JSON.parse(text);
+      }
       console.log(`✅ API Success: ${endpoint}`, data);
       return data;
     } catch (error) {
