@@ -11,7 +11,8 @@ export abstract class BaseApiService {
   protected readonly API_URL: string;
 
   constructor() {
-    this.API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3005';
+    this.API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://18.228.24.78';
+    console.log('🔧 BaseApiService - API URL:', this.API_URL);
   }
 
   /**
@@ -20,9 +21,21 @@ export abstract class BaseApiService {
   protected getAuthTokens(): AuthTokens | null {
     try {
       const storedTokens = getCookie('credentials');
-      return storedTokens ? JSON.parse(storedTokens) as AuthTokens : null;
+      const tokens = storedTokens ? JSON.parse(storedTokens) as AuthTokens : null;
+      
+      if (tokens) {
+        console.log('🔐 BaseApiService - Tokens obtenidos:', {
+          'access-token': tokens['access-token'] ? '***' : 'empty',
+          client: tokens.client ? '***' : 'empty',
+          uid: tokens.uid || 'empty'
+        });
+      } else {
+        console.log('⚠️ BaseApiService - No se encontraron tokens');
+      }
+      
+      return tokens;
     } catch (e) {
-      console.error('Error obteniendo tokens de autenticación:', e);
+      console.error('❌ Error obteniendo tokens de autenticación:', e);
       return null;
     }
   }
@@ -31,16 +44,28 @@ export abstract class BaseApiService {
    * Construye los headers de autenticación para las peticiones API
    */
   protected getAuthHeaders(tokens: AuthTokens | null): Record<string, string> {
+    const baseHeaders = { 'Content-Type': 'application/json' };
+    
     if (!tokens) {
-      return { 'Content-Type': 'application/json' };
+      console.log('📤 Headers sin autenticación:', baseHeaders);
+      return baseHeaders;
     }
 
-    return {
-      'Content-Type': 'application/json',
+    const authHeaders = {
+      ...baseHeaders,
       'access-token': tokens["access-token"],
       'client': tokens.client,
       'uid': tokens.uid
     };
+    
+    console.log('📤 Headers con autenticación:', {
+      'Content-Type': 'application/json',
+      'access-token': tokens["access-token"] ? '***' : 'empty',
+      'client': tokens.client ? '***' : 'empty',
+      'uid': tokens.uid || 'empty'
+    });
+    
+    return authHeaders;
   }
 
   /**
@@ -52,8 +77,12 @@ export abstract class BaseApiService {
     useAuthToken: boolean = true
   ): Promise<T> {
     const tokens = useAuthToken ? this.getAuthTokens() : null;
+    const fullUrl = `${this.API_URL}${endpoint}`;
+
+    console.log(`📡 API Request: ${options?.method || 'GET'} ${fullUrl}`);
 
     if (useAuthToken && !tokens) {
+      console.error('❌ No hay credenciales de autenticación para endpoint:', endpoint);
       throw new Error('No hay credenciales de autenticación');
     }
 
@@ -69,18 +98,24 @@ export abstract class BaseApiService {
     };
 
     try {
-      const response = await fetch(`${this.API_URL}${endpoint}`, requestOptions);
+      const response = await fetch(fullUrl, requestOptions);
+      
+      console.log(`📡 API Response: ${response.status} ${endpoint}`);
+      console.log('📡 Response headers:', Object.fromEntries(response.headers.entries()));
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
+        console.error(`❌ API Error ${response.status}:`, errorData);
         throw new Error(
           errorData.error || errorData.message || `Error de API: ${response.status}`
         );
       }
 
-      return await response.json();
+      const data = await response.json();
+      console.log(`✅ API Success: ${endpoint}`, data);
+      return data;
     } catch (error) {
-      console.error(`Error en petición a ${endpoint}:`, error);
+      console.error(`❌ Error en petición a ${endpoint}:`, error);
       throw error;
     }
   }

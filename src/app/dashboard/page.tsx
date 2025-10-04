@@ -13,6 +13,7 @@ import BotListModal from "@/components/BotListModal";
 import TestnetToggle from "@/components/TestnetToggle";
 import { AuthTokens } from "@/services/auth";
 import { getProfile, UserProfile } from "@/services/userService";
+import SimpleBotListModal from "@/components/SimpleBotListModal";
 
 // Lista de criptomonedas disponibles
 const AVAILABLE_CRYPTOS = [
@@ -51,6 +52,8 @@ export default function Dashboard() {
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
   // Estado para el modal de bots
   const [isBotModalOpen, setIsBotModalOpen] = useState(false);
+  // Estado para el modal de Simple Bots
+  const [isSimpleBotModalOpen, setIsSimpleBotModalOpen] = useState(false);
   // Precio actual para usar en el modal de trading
   const [currentPrice, setCurrentPrice] = useState<number>(0);
 
@@ -180,9 +183,6 @@ export default function Dashboard() {
             </svg>
           </div>
           <h1 className="text-xl font-bold">CryptoBot Trading</h1>
-        </div>
-
-        <div className="flex items-center gap-3">
           {/* Indicador de modo testnet */}
           {isProfileLoading ? (
             <div className="px-3 py-1 bg-gray-700 text-gray-400 text-sm rounded-md">
@@ -194,9 +194,11 @@ export default function Dashboard() {
               onUpdate={handleProfileUpdate}
             />
           )}
+        </div>
 
-          {/* Botón de bots de trading */}
-          <button
+        <div className="flex items-center gap-3">
+          {/* Botón de bots de trading avanzados */}
+          {/* <button
             onClick={() => setIsBotModalOpen(true)}
             className="px-3 py-1 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 transition-colors flex items-center gap-1"
           >
@@ -213,6 +215,26 @@ export default function Dashboard() {
                 strokeWidth={2}
                 d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
               />
+            </svg>
+            Bots Avanzados
+          </button> */}
+          
+          {/* Botón de bots de trading simples */}
+          <button
+            onClick={() => setIsSimpleBotModalOpen(true)}
+            className="px-3 py-1 bg-teal-600 text-white text-sm rounded-md hover:bg-teal-700 transition-colors flex items-center gap-1"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <rect x="5" y="4" width="14" height="16" rx="2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <rect x="8" y="8" width="3" height="2" rx="0.5" fill="currentColor" />
+              <rect x="13" y="8" width="3" height="2" rx="0.5" fill="currentColor" />
+              <line x1="8" y1="14" x2="16" y2="14" strokeWidth="2" strokeLinecap="round" />
+              <line x1="5" y1="18" x2="3" y2="18" strokeWidth="2" strokeLinecap="round" />
+              <line x1="21" y1="18" x2="19" y2="18" strokeWidth="2" strokeLinecap="round" />
+              <path d="M9 19v2" strokeWidth="2" strokeLinecap="round" />
+              <path d="M15 19v2" strokeWidth="2" strokeLinecap="round" />
+              <path d="M7 3v2" strokeWidth="2" strokeLinecap="round" />
+              <path d="M17 3v2" strokeWidth="2" strokeLinecap="round" />
             </svg>
             Bots
           </button>
@@ -261,15 +283,11 @@ export default function Dashboard() {
             Balances
           </button>
 
-          <p className="text-sm text-gray-400 hidden md:block">
-            {userProfile?.first_name || user?.first_name}{" "}
-            {userProfile?.last_name || user?.last_name}
-          </p>
           <button
             onClick={() => logout()}
             className="px-3 py-1 bg-red-600 text-white text-sm rounded-md hover:bg-red-700 transition-colors"
           >
-            Cerrar Sesión
+            {userProfile?.email}
           </button>
         </div>
       </header>
@@ -378,10 +396,16 @@ export default function Dashboard() {
         currentPrice={currentPrice}
       />
 
-      {/* Modal de bots */}
+      {/* Modal de bots avanzados */}
       <BotListModal
         isOpen={isBotModalOpen}
         onClose={() => setIsBotModalOpen(false)}
+      />
+      
+      {/* Modal de bots simples */}
+      <SimpleBotListModal
+        isOpen={isSimpleBotModalOpen}
+        onClose={() => setIsSimpleBotModalOpen(false)}
       />
     </div>
   );

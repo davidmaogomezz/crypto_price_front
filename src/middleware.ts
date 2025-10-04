@@ -12,13 +12,31 @@ export function middleware(request: NextRequest) {
   
   // Extraer el valor de la cookie tokens
   const tokensValue = request.cookies.get('tokens')?.value;
+  const credentialsValue = request.cookies.get('credentials')?.value;
   const hasTokenCookie = tokensValue === 'true';
+  
+  // Verificar que también tengamos las credenciales
+  let hasValidCredentials = false;
+  if (credentialsValue) {
+    try {
+      const credentials = JSON.parse(credentialsValue);
+      hasValidCredentials = !!(credentials['access-token'] && credentials.client && credentials.uid);
+    } catch (e) {
+      console.error('Error parsing credentials in middleware:', e);
+    }
+  }
   
   // Verificar autenticación alternativa - obtener del header si existe
   const authHeader = request.headers.get('x-auth-token');
-  const isAuthenticated = hasTokenCookie || !!authHeader;
+  const isAuthenticated = (hasTokenCookie && hasValidCredentials) || !!authHeader;
   
-  console.log('Middleware:', { pathname, hasTokenCookie, isAuthenticated });
+  console.log('Middleware:', { 
+    pathname, 
+    hasTokenCookie, 
+    hasValidCredentials,
+    isAuthenticated,
+    apiUrl: process.env.NEXT_PUBLIC_API_URL 
+  });
   
   // Si es una ruta protegida y no está autenticado, redirigir a la página principal
   if (protectedRoutes.some(route => pathname.startsWith(route)) && !isAuthenticated) {
