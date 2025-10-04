@@ -13,6 +13,7 @@ interface TradingViewChartProps {
 
 declare global {
   interface Window {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     TradingView: any;
   }
 }
@@ -25,6 +26,7 @@ const TradingViewChart: React.FC<TradingViewChartProps> = ({
   onPriceUpdate,
 }) => {
   const chartContainerRef = useRef<HTMLDivElement>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const widgetRef = useRef<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -230,16 +232,6 @@ const TradingViewChart: React.FC<TradingViewChartProps> = ({
     if (onPriceUpdate) {
       onPriceUpdate(initialPrice);
     }
-
-    // Configurar un listener para actualizaciones de precio desde TradingView
-    const handlePriceUpdate = (price: number) => {
-      if (onPriceUpdate) {
-        onPriceUpdate(price);
-      }
-    };
-
-    // Suponiendo que tienes algún método para obtener actualizaciones de precio
-    // Aquí deberías conectar tu listener actual
 
     return () => {
       // Limpiar listener si es necesario

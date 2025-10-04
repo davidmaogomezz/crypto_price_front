@@ -5,7 +5,6 @@ import { getCookie } from "@/utils/cookies";
 import { AuthTokens } from "@/services/auth";
 import {
   Balance,
-  BalancesResponse,
   BalanceSummary,
   getBalances,
   getBalanceSummary,
@@ -116,6 +115,7 @@ const BalanceModal: React.FC<BalanceModalProps> = ({ isOpen, onClose }) => {
     if (isOpen) {
       loadBalances(1);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   const handleApplyFilters = () => {

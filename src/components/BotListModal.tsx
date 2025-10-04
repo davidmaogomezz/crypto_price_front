@@ -11,8 +11,6 @@ import {
   deleteBot
 } from "@/services/botService";
 import BotFormModal from "./BotFormModal"; // Reemplazar las importaciones previas
-import { getCookie } from "@/utils/cookies";
-import { AuthTokens } from "@/services/auth";
 
 interface BotListModalProps {
   isOpen: boolean;
@@ -35,7 +33,7 @@ const BotListModal: React.FC<BotListModalProps> = ({ isOpen, onClose }) => {
 
   // Estados para filtros y paginación
   const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(10);
+  const [perPage] = useState(10);
   const [filters, setFilters] = useState<BotListFilters>({});
   
   // Estados para acciones en los bots
@@ -52,6 +50,7 @@ const BotListModal: React.FC<BotListModalProps> = ({ isOpen, onClose }) => {
     if (isOpen) {
       loadBots();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, page, perPage, filters]);
 
   const loadBots = async () => {

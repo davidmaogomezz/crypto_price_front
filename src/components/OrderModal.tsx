@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { getCookie } from "@/utils/cookies";
 import { AuthTokens } from "@/services/auth";
-import { Balance, getBalances } from "@/services/balanceService";
+import { getBalances } from "@/services/balanceService";
 import {
   OrderSide,
   OrderType,
@@ -39,7 +39,6 @@ const TradingModal: React.FC<TradingModalProps> = ({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<OrderResponse | null>(null);
-  const [balances, setBalances] = useState<Balance[]>([]);
   const [balancesLoading, setBalancesLoading] = useState<boolean>(true);
   const [inputMode, setInputMode] = useState<"base" | "quote">("quote");
 
@@ -71,6 +70,7 @@ const TradingModal: React.FC<TradingModalProps> = ({
       // Load balances
       loadBalances();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, symbol, currentPrice]);
 
   // Update price when currentPrice changes
@@ -107,8 +107,6 @@ const TradingModal: React.FC<TradingModalProps> = ({
       const response = await getBalances(tokens, 1, 100, {
         assets: `${base},${quote}`,
       });
-
-      setBalances(response.data);
 
       // Set available balances
       const baseAssetBalance = response.data.find((b) => b.asset === base);

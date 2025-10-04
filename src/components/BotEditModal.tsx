@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { getBot, updateBot, BotCreationData, TradingBot } from "@/services/botService";
+import { getBot, updateBot, BotCreationData } from "@/services/botService";
 
 interface BotEditModalProps {
   isOpen: boolean;
@@ -38,14 +38,6 @@ const STRATEGY_TYPES = [
   { id: "trend_following", name: "Tendencia" },
   { id: "mean_reversion", name: "Reversión a la media" },
   { id: "breakout", name: "Ruptura" },
-];
-
-// Métodos de sizing de posición
-const POSITION_SIZING_METHODS = [
-  { id: "fixed", name: "Fijo (cantidad específica)" },
-  { id: "percentage", name: "Porcentaje del capital" },
-  { id: "risk_based", name: "Basado en riesgo" },
-  { id: "kelly_criterion", name: "Criterio de Kelly" },
 ];
 
 const BotEditModal: React.FC<BotEditModalProps> = ({
@@ -150,6 +142,7 @@ const BotEditModal: React.FC<BotEditModalProps> = ({
       setSuccess(false);
       loadBotData();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, botId]);
 
   // Cargar los datos del bot
@@ -216,57 +209,6 @@ const BotEditModal: React.FC<BotEditModalProps> = ({
     }
   };
 
-  // Manejador para indicadores
-  const handleIndicatorChange = (indicator: string, field: string, value: any) => {
-    // Asegurarnos de que formData.indicators exista
-    const currentIndicators = formData.indicators || {};
-    
-    setFormData({
-      ...formData,
-      indicators: {
-        ...currentIndicators,
-        [indicator]: {
-          ...(currentIndicators[indicator] || {}),
-          [field]: field === 'enabled' 
-            ? value 
-            : (typeof value === 'string' ? parseFloat(value) || 0 : value)
-        }
-      }
-    });
-  };
-
-  // Manejador para configuraciones de trading
-  const handleTradeSettingsChange = (field: string, value: any) => {
-    // Asegurarnos de que formData.trade_settings exista
-    const currentTradeSettings = formData.trade_settings || {};
-    
-    setFormData({
-      ...formData,
-      trade_settings: {
-        ...currentTradeSettings,
-        [field]: field === 'trailing_stop_enabled' 
-          ? value 
-          : (typeof value === 'string' ? parseFloat(value) || 0 : value)
-      }
-    });
-  };
-
-  // Manejador para condiciones de mercado
-  const handleMarketConditionsChange = (field: string, value: any) => {
-    // Asegurarnos de que formData.market_conditions exista
-    const currentMarketConditions = formData.market_conditions || {};
-    
-    setFormData({
-      ...formData,
-      market_conditions: {
-        ...currentMarketConditions,
-        [field]: typeof value === 'string' && field !== 'trade_in_uptrend' && field !== 'trade_in_downtrend' && field !== 'trade_in_sideways'
-          ? parseFloat(value) || 0 
-          : value
-      }
-    });
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!botId) return;
@@ -308,11 +250,6 @@ const BotEditModal: React.FC<BotEditModalProps> = ({
 
   // Renderizar el contenido según la sección activa, similar al BotCreationModal
   const renderSectionContent = () => {
-    // Asegurarnos de que los objetos existen
-    const indicators = formData.indicators || {};
-    const trade_settings = formData.trade_settings || {};
-    const market_conditions = formData.market_conditions || {};
-    
     switch (activeSection) {
       case "basic":
         // Contenido de la sección básica

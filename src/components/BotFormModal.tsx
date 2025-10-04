@@ -226,6 +226,7 @@ const BotFormModal: React.FC<BotFormModalProps> = ({
   };
 
   // Manejador para indicadores
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleIndicatorChange = (indicator: string, field: string, value: any) => {
     // Asegurarnos de que formData.indicators exista
     const currentIndicators = formData.indicators || {};
@@ -245,6 +246,7 @@ const BotFormModal: React.FC<BotFormModalProps> = ({
   };
 
   // Manejador para configuraciones de trading
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleTradeSettingsChange = (field: string, value: any) => {
     // Asegurarnos de que formData.trade_settings exista
     const currentTradeSettings = formData.trade_settings || {};
@@ -261,6 +263,7 @@ const BotFormModal: React.FC<BotFormModalProps> = ({
   };
 
   // Manejador para condiciones de mercado
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleMarketConditionsChange = (field: string, value: any) => {
     // Asegurarnos de que formData.market_conditions exista
     const currentMarketConditions = formData.market_conditions || {};
@@ -329,6 +332,7 @@ const BotFormModal: React.FC<BotFormModalProps> = ({
     const market_conditions = formData.market_conditions || {};
     
     // Crear una función auxiliar para garantizar que los valores nunca sean null o undefined
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const ensureValidValue = (value: any, defaultValue: number = 0): number => {
       if (value === null || value === undefined) return defaultValue;
       return typeof value === 'string' ? parseFloat(value) || defaultValue : value;

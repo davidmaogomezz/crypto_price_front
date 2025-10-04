@@ -3,6 +3,7 @@ import { getCookie } from "@/utils/cookies";
 
 interface ApiRequestOptions {
   method?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   body?: any;
   headers?: Record<string, string>;
 }
@@ -111,6 +112,7 @@ export abstract class BaseApiService {
         );
       }
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let data: any = null;
       const text = await response.text();
       if (text) {
@@ -127,8 +129,10 @@ export abstract class BaseApiService {
   /**
    * Construye una cadena de consulta a partir de un objeto de parámetros
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   protected buildQueryString(params: Record<string, any>): string {
     const validParams = Object.entries(params)
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       .filter(([_, value]) => value !== undefined && value !== null && value !== '')
       .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
 

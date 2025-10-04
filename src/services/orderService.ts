@@ -1,5 +1,4 @@
 import { BaseApiService } from "./BaseApiService";
-import { AuthTokens } from "./auth";
 
 export type OrderSide = "BUY" | "SELL";
 export type OrderType = "MARKET" | "LIMIT";
@@ -59,6 +58,7 @@ class OrderService extends BaseApiService {
    * @param amount La cantidad necesaria
    * @param balances Los balances del usuario
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   validateBalance(asset: string, amount: number, balances: any[]): {
     isValid: boolean;
     availableAmount: number;

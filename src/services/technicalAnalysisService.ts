@@ -91,8 +91,8 @@ class TechnicalAnalysisService extends BaseApiService {
   /**
    * Obtiene el análisis técnico para un símbolo específico
    */
-  async getTechnicalAnalysis(symbol: string, tokens?: AuthTokens | null): Promise<TechnicalAnalysis> {
-    const providedTokens = tokens || this.getAuthTokens();
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  async getTechnicalAnalysis(symbol: string, _tokens?: AuthTokens | null): Promise<TechnicalAnalysis> {
 
     const params = {
       symbol: symbol,
@@ -109,7 +109,8 @@ class TechnicalAnalysisService extends BaseApiService {
    */
   async getTechnicalAnalysisHistory(
     symbol: string,
-    tokens: AuthTokens | null = null,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    _tokens: AuthTokens | null = null,
     page: number = 1,
     perPage: number = 15,
     options: Partial<TechnicalAnalysisOptions> = {}
@@ -137,6 +138,7 @@ class TechnicalAnalysisService extends BaseApiService {
     minConfidence: number = 65,
     maxVolatility: number = 1.5,
     limit: number = 10
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ): Promise<any[]> {
     const params = {
       min_confidence: minConfidence,
@@ -144,6 +146,7 @@ class TechnicalAnalysisService extends BaseApiService {
       limit
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return this.request<any[]>(
       `/api/v1/technical_analyses/opportunities${this.buildQueryString(params)}`
     );

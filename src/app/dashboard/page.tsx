@@ -36,7 +36,7 @@ const TIME_INTERVALS = [
 ];
 
 export default function Dashboard() {
-  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { isAuthenticated, isLoading, logout } = useAuth();
   const [isPageLoading, setIsPageLoading] = useState(true);
   const router = useRouter();
 
@@ -45,7 +45,7 @@ export default function Dashboard() {
   const [selectedInterval, setSelectedInterval] = useState("1");
   const [showRSI, setShowRSI] = useState(true);
   const [showBollinger, setShowBollinger] = useState(true);
-  const [chartError, setChartError] = useState<string | null>(null);
+  const [chartError] = useState<string | null>(null);
 
   // Estado para el modal de balances
   const [isBalanceModalOpen, setIsBalanceModalOpen] = useState(false);

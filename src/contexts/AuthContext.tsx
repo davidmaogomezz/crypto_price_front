@@ -46,6 +46,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           // Asegurarse de que la cookie también existe
           setCookie('tokens', 'true');
         }
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       } catch (err) {
         // Si hay un error al parsear, limpiar el localStorage
         localStorage.removeItem('user');

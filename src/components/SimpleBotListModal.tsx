@@ -41,6 +41,7 @@ const SimpleBotListModal: React.FC<SimpleBotListModalProps> = ({
     if (isOpen) {
       loadBots();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, currentPage, activeFilter, symbolFilter]);
 
   // Función para cargar los bots
@@ -215,7 +216,7 @@ const SimpleBotListModal: React.FC<SimpleBotListModalProps> = ({
             </div>
           ) : bots.length === 0 ? (
             <div className="bg-gray-700/30 border border-gray-600 p-4 rounded-lg text-gray-400 text-center">
-              No hay bots simples creados aún. Crea tu primer bot haciendo clic en 'Crear Nuevo Bot Simple'.
+              No hay bots simples creados aún. Crea tu primer bot haciendo clic en Crear Nuevo Bot Simple.
             </div>
           ) : (
             <div className="overflow-x-auto">

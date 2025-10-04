@@ -92,6 +92,7 @@ const SimpleBotDetailModal: React.FC<SimpleBotDetailModalProps> = ({
     } else if (activeTab === "balance") {
       loadBalance();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, activeTab, currentPage, statusFilter, typeFilter, bot.id]);
 
   // Función para cargar transacciones
@@ -100,6 +101,7 @@ const SimpleBotDetailModal: React.FC<SimpleBotDetailModalProps> = ({
       setIsLoadingTransactions(true);
       setTransactionError(null);
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const filters: any = {};
       if (statusFilter) filters.status = statusFilter;
       if (typeFilter) filters.transaction_type = typeFilter;

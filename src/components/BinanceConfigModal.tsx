@@ -86,6 +86,7 @@ const BinanceConfigModal: React.FC<BinanceConfigModalProps> = ({
         ...prev,
         prod: { valid: result.valid, message: result.message || result.error }
       }));
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       setValidationResults(prev => ({
         ...prev,

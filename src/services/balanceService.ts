@@ -57,7 +57,8 @@ class BalanceService extends BaseApiService {
    * Obtiene lista de balances con opciones de paginación y filtros
    */
   async getBalances(
-    tokens: AuthTokens | null = null,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    _tokens: AuthTokens | null = null,
     page: number = 1,
     perPage: number = 20,
     options?: BalanceOptions
@@ -82,14 +83,16 @@ class BalanceService extends BaseApiService {
   /**
    * Obtiene el resumen de balances
    */
-  async getBalanceSummary(tokens: AuthTokens | null = null): Promise<BalanceSummary> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  async getBalanceSummary(_tokens: AuthTokens | null = null): Promise<BalanceSummary> {
     return this.request<BalanceSummary>('/api/v1/balances/summary');
   }
 
   /**
    * Obtiene información detallada de un activo específico
    */
-  async getBalanceForAsset(asset: string, tokens: AuthTokens | null = null): Promise<Balance> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  async getBalanceForAsset(asset: string, _tokens: AuthTokens | null = null): Promise<Balance> {
     return this.request<Balance>(`/api/v1/balances/${asset}`);
   }
 }

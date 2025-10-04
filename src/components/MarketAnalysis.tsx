@@ -22,9 +22,7 @@ const MarketAnalysis: React.FC<MarketAnalysisProps> = ({ symbol }) => {
   } | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
   const [selectedAnalysisIndex, setSelectedAnalysisIndex] = useState<number>(0);
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [timelinePosition, setTimelinePosition] = useState<number>(0);
   const [viewMode, setViewMode] = useState<'table' | 'timeline'>('table');
   const [timeRange, setTimeRange] = useState<'1h' | '4h' | '12h' | '24h' | '7d'>('4h');
@@ -59,7 +57,6 @@ const MarketAnalysis: React.FC<MarketAnalysisProps> = ({ symbol }) => {
         page: response.metadata.page,
         pages: response.metadata.pages
       });
-      setLastUpdate(new Date());
     } catch (err) {
       console.error('Error cargando historial de análisis:', err);
       setError(err instanceof Error ? err.message : 'Error desconocido al cargar datos');
@@ -76,6 +73,7 @@ const MarketAnalysis: React.FC<MarketAnalysisProps> = ({ symbol }) => {
     }, 60000);
     
     return () => clearInterval(intervalId);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [symbol]);
 
   const safeNumberFormat = (value: number | undefined | null): string => {
@@ -85,6 +83,7 @@ const MarketAnalysis: React.FC<MarketAnalysisProps> = ({ symbol }) => {
     return Number(value).toLocaleString();
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const safeToFixed = (value: any, decimals: number = 2): string => {
     if (value === undefined || value === null) {
       return 'N/A';
@@ -188,8 +187,6 @@ const MarketAnalysis: React.FC<MarketAnalysisProps> = ({ symbol }) => {
   };
 
   const goToSpecificTime = (dateTime: Date) => {
-    setSelectedDate(dateTime);
-    
     const targetTimestamp = dateTime.getTime();
     
     if (analysisHistory.length > 0) {
@@ -254,7 +251,6 @@ const MarketAnalysis: React.FC<MarketAnalysisProps> = ({ symbol }) => {
         });
         setTimelinePosition(0);
         setSelectedAnalysisIndex(0);
-        setLastUpdate(new Date());
       } else {
         setError(`No se encontraron datos para ${formattedDate}`);
       }
@@ -264,34 +260,6 @@ const MarketAnalysis: React.FC<MarketAnalysisProps> = ({ symbol }) => {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const getTimelineRange = () => {
-    if (analysisHistory.length === 0) return { start: null, end: null, current: null };
-    
-    const current = selectedAnalysisIndex < analysisHistory.length 
-      ? new Date(analysisHistory[selectedAnalysisIndex].generated_at) 
-      : null;
-      
-    let startOffset: number;
-    switch (timeRange) {
-      case '1h': startOffset = 60; break;
-      case '4h': startOffset = 240; break;
-      case '12h': startOffset = 720; break;
-      case '24h': startOffset = 1440; break;
-      case '7d': startOffset = 10080; break;
-      default: startOffset = 240;
-    }
-    
-    const start = analysisHistory.length > 0 
-      ? new Date(analysisHistory[Math.min(analysisHistory.length - 1, startOffset)].generated_at)
-      : null;
-    
-    const end = analysisHistory.length > 0 
-      ? new Date(analysisHistory[0].generated_at)
-      : null;
-      
-    return { start, end, current };
   };
 
   const selectedAnalysis = analysisHistory[selectedAnalysisIndex] || analysisHistory[timelinePosition];
@@ -368,6 +336,7 @@ const MarketAnalysis: React.FC<MarketAnalysisProps> = ({ symbol }) => {
               <select
                 className="bg-gray-700 border border-gray-600 text-sm rounded px-2 py-1"
                 value={timeRange}
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 onChange={(e) => setTimeRange(e.target.value as any)}
               >
                 <option value="1h">Última hora</option>

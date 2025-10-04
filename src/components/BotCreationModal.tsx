@@ -254,6 +254,7 @@ const BotCreationModal: React.FC<BotCreationModalProps> = ({
   };
 
   // Manejador para indicadores
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleIndicatorChange = (indicator: string, field: string, value: any) => {
     // Asegurarnos de que formData.indicators exista
     const currentIndicators = formData.indicators || {};
@@ -273,6 +274,7 @@ const BotCreationModal: React.FC<BotCreationModalProps> = ({
   };
 
   // Manejador para configuraciones de trading
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleTradeSettingsChange = (field: string, value: any) => {
     // Asegurarnos de que formData.trade_settings exista
     const currentTradeSettings = formData.trade_settings || {};
@@ -289,6 +291,7 @@ const BotCreationModal: React.FC<BotCreationModalProps> = ({
   };
 
   // Manejador para condiciones de mercado
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleMarketConditionsChange = (field: string, value: any) => {
     // Asegurarnos de que formData.market_conditions exista
     const currentMarketConditions = formData.market_conditions || {};

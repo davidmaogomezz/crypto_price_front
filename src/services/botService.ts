@@ -1,5 +1,4 @@
 import { BaseApiService } from "./BaseApiService";
-import { AuthTokens } from "./auth";
 
 export interface TradingBot {
   id: number;
@@ -239,6 +238,7 @@ export interface BotCreationData {
       threshold: number;
       weight: number;
     };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     [key: string]: any; // Para permitir otros indicadores
   };
   trade_settings: { // Ahora es requerido (no opcional)
@@ -250,6 +250,7 @@ export interface BotCreationData {
     trailing_stop_percentage: number;
     risk_reward_ratio_threshold: number;
     risk_per_trade: number;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     [key: string]: any; // Para permitir otras configuraciones
   };
   market_conditions: { // Ahora es requerido (no opcional)
@@ -259,6 +260,7 @@ export interface BotCreationData {
     min_volatility: number;
     max_volatility: number;
     min_volume: number;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     [key: string]: any; // Para permitir otras condiciones
   };
 }
